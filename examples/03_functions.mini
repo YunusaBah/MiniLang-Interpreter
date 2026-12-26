@@ -1,0 +1,11 @@
+// Functions and parameter passing
+function square(number) {
+    return number * number;
+}
+
+function add(left, right) {
+    return left + right;
+}
+
+print square(5);
+print add(7, 8);
