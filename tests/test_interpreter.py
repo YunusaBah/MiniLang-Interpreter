@@ -38,6 +38,28 @@ class MiniLangTests(unittest.TestCase):
         with self.assertRaises(RuntimeError_):
             self.execute("print 10 / 0;")
 
+    def test_nested_scope_can_read_outer_variable(self):
+        self.assertEqual(
+            self.execute("let outer = 9; { let inner = outer + 1; print inner; }"),
+            ["10"],
+        )
+
+    def test_nested_scope_does_not_leak_local_variable(self):
+        with self.assertRaises(RuntimeError_):
+            self.execute("{ let hidden = 3; } print hidden;")
+
+    def test_logical_operators(self):
+        self.assertEqual(
+            self.execute("print true AND NOT false; print false OR true;"),
+            ["true", "true"],
+        )
+
+    def test_lexer_reports_unterminated_string(self):
+        from interpreter.lexer import LexerError
+
+        with self.assertRaises(LexerError):
+            Lexer('print "unfinished;').scan_tokens()
+
 
 if __name__ == "__main__":
     unittest.main()
