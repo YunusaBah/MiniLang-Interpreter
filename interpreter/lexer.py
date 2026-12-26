@@ -6,7 +6,6 @@ from interpreter.tokens import Token, TokenType
 class LexerError(Exception):
     """Raised when source text contains an invalid lexical construct."""
 
-
 class Lexer:
     KEYWORDS = {
         "let": TokenType.LET,
