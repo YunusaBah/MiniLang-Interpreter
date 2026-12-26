@@ -1,0 +1,6 @@
+// Variables, expressions, and output
+let name = "MiniLang";
+let first = 12;
+let second = 4;
+print "Welcome to " + name;
+print first + second * 2;
