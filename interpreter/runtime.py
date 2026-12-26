@@ -93,16 +93,16 @@ class Interpreter:
             return self.environment.get(expression.name)
         if isinstance(expression, Unary):
             right = self._evaluate(expression.right)
-            if expression.operator in ("!", "not"):
+            if expression.operator in ("!", "not", "NOT"):
                 return not self._is_truthy(right)
             if expression.operator == "-":
                 self._require_number(right, expression.operator)
                 return -right
         if isinstance(expression, Logical):
             left = self._evaluate(expression.left)
-            if expression.operator in ("or", "||"):
+            if expression.operator in ("or", "OR", "||"):
                 return left if self._is_truthy(left) else self._evaluate(expression.right)
-            if expression.operator in ("and", "&&"):
+            if expression.operator in ("and", "AND", "&&"):
                 return self._evaluate(expression.right) if self._is_truthy(left) else left
         if isinstance(expression, Binary):
             left = self._evaluate(expression.left)
