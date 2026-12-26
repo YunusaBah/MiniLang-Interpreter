@@ -46,6 +46,8 @@ class Interpreter:
         try:
             for statement in program.statements:
                 self._execute(statement)
+        except _ReturnSignal:
+            raise RuntimeError_("Cannot return from top-level code.")
         except RuntimeError_:
             raise
 
@@ -107,7 +109,7 @@ class Interpreter:
             right = self._evaluate(expression.right)
             operator = expression.operator
             if operator == "+":
-                if type(left) is type(right) and isinstance(left, (int, str)):
+                if type(left) is type(right) and type(left) in (int, str):
                     return left + right
                 raise RuntimeError_("Operator '+' requires two integers or two strings.")
             if operator in ("-", "*", "/"):
