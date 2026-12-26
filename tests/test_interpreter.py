@@ -1,8 +1,8 @@
 import unittest
 
 from interpreter.environment import RuntimeError_
-from interpreter.lexer import Lexer
-from interpreter.parser import Parser
+from interpreter.lexer import Lexer, LexerError
+from interpreter.parser import Parser, ParseError
 from interpreter.runtime import Interpreter
 
 
@@ -30,13 +30,44 @@ class MiniLangTests(unittest.TestCase):
         source = "function add(a, b) { return a + b; } print add(4, 6);"
         self.assertEqual(self.execute(source), ["10"])
 
+    def test_recursive_function(self):
+        source = """
+        function factorial(n) {
+            if (n <= 1) { return 1; }
+            return n * factorial(n - 1);
+        }
+        print factorial(5);
+        """
+        self.assertEqual(self.execute(source), ["120"])
+
+    def test_function_parameters_are_call_by_value(self):
+        source = """
+        function change(value) { value = 99; }
+        let original = 5;
+        change(original);
+        print original;
+        """
+        self.assertEqual(self.execute(source), ["5"])
+
+    def test_wrong_function_argument_count(self):
+        with self.assertRaisesRegex(RuntimeError_, "Expected 2 arguments but got 1"):
+            self.execute("function add(a, b) { return a + b; } print add(4);")
+
+    def test_undefined_function(self):
+        with self.assertRaisesRegex(RuntimeError_, "Undefined function 'missing'"):
+            self.execute("missing();")
+
     def test_undefined_variable_fails(self):
-        with self.assertRaises(RuntimeError_):
+        with self.assertRaisesRegex(RuntimeError_, "Undefined variable 'missing'"):
             self.execute("print missing;")
 
     def test_division_by_zero_fails(self):
-        with self.assertRaises(RuntimeError_):
+        with self.assertRaisesRegex(RuntimeError_, "Division by zero"):
             self.execute("print 10 / 0;")
+
+    def test_incompatible_operand_types(self):
+        with self.assertRaisesRegex(RuntimeError_, "requires two integers or two strings"):
+            self.execute('print 5 + "five";')
 
     def test_nested_scope_can_read_outer_variable(self):
         self.assertEqual(
@@ -55,10 +86,12 @@ class MiniLangTests(unittest.TestCase):
         )
 
     def test_lexer_reports_unterminated_string(self):
-        from interpreter.lexer import LexerError
-
         with self.assertRaises(LexerError):
             Lexer('print "unfinished;').scan_tokens()
+
+    def test_parser_reports_invalid_syntax(self):
+        with self.assertRaises(ParseError):
+            self.execute("let value = ;")
 
 
 if __name__ == "__main__":
