@@ -135,7 +135,7 @@ class Parser:
 
     def _equality(self):
         expression = self._comparison()
-        while self._match(TokenType.BANG_EQUAL, TokenType.EQUAL_EQUAL):
+        while self._match(TokenType.NOT_EQUAL, TokenType.EQUAL_EQUAL):
             operator = self._previous().lexeme
             expression = Binary(expression, operator, self._comparison())
         return expression
@@ -156,13 +156,13 @@ class Parser:
 
     def _factor(self):
         expression = self._unary()
-        while self._match(TokenType.SLASH, TokenType.STAR, TokenType.PERCENT):
+        while self._match(TokenType.DIVIDE, TokenType.MULTIPLY):
             operator = self._previous().lexeme
             expression = Binary(expression, operator, self._unary())
         return expression
 
     def _unary(self):
-        if self._match(TokenType.NOT, TokenType.BANG, TokenType.MINUS):
+        if self._match(TokenType.NOT, TokenType.MINUS):
             operator = self._previous().lexeme
             return Unary(operator, self._unary())
         return self._call()
