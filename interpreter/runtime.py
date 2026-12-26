@@ -17,6 +17,8 @@ class UserFunction:
     closure: Environment
 
     def call(self, interpreter, arguments):
+        # Each call receives a fresh environment; evaluated argument values are
+        # bound to parameters, implementing call-by-value parameter passing.
         environment = Environment(self.closure)
         for name, value in zip(self.declaration.parameters, arguments):
             environment.define(name, value)
@@ -71,6 +73,8 @@ class Interpreter:
             while self._is_truthy(self._evaluate(statement.condition)):
                 self._execute(statement.body)
         elif isinstance(statement, FunctionDeclaration):
+            # The closure points to the defining environment, enabling lexical
+            # scope and recursive calls after the function is bound by name.
             self.environment.define(statement.name, UserFunction(statement, self.environment))
         elif isinstance(statement, ReturnStatement):
             raise _ReturnSignal(None if statement.value is None else self._evaluate(statement.value))
@@ -130,7 +134,15 @@ class Interpreter:
                 return {">": left > right, ">=": left >= right,
                         "<": left < right, "<=": left <= right}[operator]
         if isinstance(expression, Call):
-            callee = self._evaluate(expression.callee)
+            # Give the assignment's required undefined-function error rather
+            # than exposing the environment's more general undefined-variable error.
+            if isinstance(expression.callee, Variable):
+                try:
+                    callee = self.environment.get(expression.callee.name)
+                except RuntimeError_:
+                    raise RuntimeError_(f"Undefined function '{expression.callee.name}'.") from None
+            else:
+                callee = self._evaluate(expression.callee)
             arguments = [self._evaluate(argument) for argument in expression.arguments]
             if not isinstance(callee, UserFunction):
                 raise RuntimeError_("Only functions can be called.")
